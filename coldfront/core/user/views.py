@@ -203,21 +203,20 @@ class UserProjectsManagersView(ListView):
 
 class UserUpgradeAccount(LoginRequiredMixin, UserPassesTestMixin, View):
     def test_func(self):
+        if self.request.user.is_superuser:
+            messages.error(self.request, "You are already a super user")
+            return False
+
+        if self.request.user.userprofile.is_pi:
+            messages.error(self.request, "Your account has already been upgraded")
+            return False
+
         return True
 
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return self.handle_no_permission()
-
-        if request.user.is_superuser:
-            messages.error(request, "You are already a super user")
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
             return HttpResponseRedirect(reverse("user-profile"))
-
-        if request.user.userprofile.is_pi:
-            messages.error(request, "Your account has already been upgraded")
-            return HttpResponseRedirect(reverse("user-profile"))
-
-        return super().dispatch(request, *args, **kwargs)
+        return super().handle_no_permission()
 
     def post(self, request):
         send_email_template(
