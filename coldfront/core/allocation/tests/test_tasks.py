@@ -112,6 +112,7 @@ class AllocationTaskLinkTests(TestCase):
         )
         return self.create_allocation("Active", datetime.date.today(), user_status="PendingEULA")
 
+    @override_settings(ROOT_URLCONF="coldfront.core.test_helpers.base_path_eula_urls")
     @patch("coldfront.core.allocation.tasks.ALLOCATION_EULA_ENABLE", True)
     def test_eula_reminder_link_includes_base_path(self, mock_send):
         allocation = self.add_eula()
